@@ -60,7 +60,6 @@
           </div>
           <div class="flex items-center justify-between">
             <p class="text-slate-500 text-sm">현재 위치: 경기도 수원시</p>
-            <!-- ✅ [포인트 시스템] 홈 화면 포인트 뱃지 -->
             <button onclick="navigateTo('mypage', 'points')" class="flex items-center bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-xs font-bold shadow-sm active:scale-95 transition-transform">
               <i data-lucide="coins" class="w-3.5 h-3.5 mr-1"></i>
               <span id="home-points">1,500 P</span>
@@ -74,7 +73,6 @@
             <span class="text-xs opacity-75">실시간 빈자리 확인</span>
           </button>
           <button onclick="resetReportData(); navigateTo('report')" class="flex flex-col items-start p-5 bg-white border border-slate-100 rounded-2xl shadow-sm text-slate-800 active:scale-95 transition-transform text-left relative overflow-hidden">
-            <!-- 포인트 보상 뱃지 -->
             <div class="absolute top-0 right-0 bg-yellow-400 text-yellow-900 text-[10px] font-bold px-2 py-1 rounded-bl-lg">+500P</div>
             <i data-lucide="alert-triangle" class="w-7 h-7 mb-3 text-red-500"></i>
             <span class="text-lg font-bold mb-1">불법주차 신고</span>
@@ -99,7 +97,6 @@
             <i data-lucide="search" class="absolute left-3 top-3.5 text-slate-400 w-5 h-5"></i>
             <button id="search-clear-btn" class="hidden absolute right-3 top-3.5 text-slate-400 p-0.5 bg-slate-200 rounded-full"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
           </div>
-          <!-- AI 주차 비서 토글 버튼 -->
           <button id="ai-chat-toggle-btn" class="w-full py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center transition-colors bg-gradient-to-r from-indigo-500 to-purple-500 text-white shadow-sm">
             <i data-lucide="sparkles" class="w-4 h-4 mr-1.5"></i> <span>✨ AI 주차 비서에게 맞춤 추천 받기</span>
           </button>
@@ -165,7 +162,6 @@
                 <div class="flex items-start"><i data-lucide="credit-card" class="w-4 h-4 text-slate-400 mr-2 mt-0.5 shrink-0"></i> <span id="detail-fee" class="text-slate-700"></span></div>
               </div>
               
-              <!-- ✅ [새 기능 1] AI 주차장 특징 분석 버튼 및 결과 영역 -->
               <div class="mt-5 border-t border-slate-100 pt-4">
                 <button id="btn-ai-insights" onclick="generateAiInsights()" class="w-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 py-3 rounded-xl text-sm font-bold flex items-center justify-center transition-colors">
                   <i data-lucide="sparkles" class="w-4 h-4 mr-2"></i> ✨ AI 주차장 특징 분석
@@ -228,7 +224,6 @@
         </div>
         <div class="flex-1 overflow-y-auto p-6 space-y-6">
           
-          <!-- ✅ [포인트 안내] -->
           <div class="bg-gradient-to-r from-yellow-50 to-amber-50 border border-yellow-200 rounded-xl p-4 flex items-start shadow-sm">
             <div class="bg-yellow-100 p-2 rounded-full mr-3 shrink-0"><i data-lucide="coins" class="w-5 h-5 text-yellow-600"></i></div>
             <div>
@@ -362,7 +357,6 @@
           </div>
         </div>
         
-        <!-- ✅ [새 기능 2] AI 주차 라이프 분석 (게이미피케이션) -->
         <div class="px-4 mb-4">
           <button onclick="generateAiPersona()" id="btn-ai-persona" class="w-full bg-gradient-to-r from-indigo-500 to-purple-500 text-white rounded-2xl p-4 shadow-md flex items-center justify-between active:scale-95 transition-transform">
             <div class="flex items-center text-left">
@@ -937,14 +931,18 @@
           이름: p.name, 남은자리: p.available, 요금: p.fee, 운영시간: p.hours, 거리: p.distance
         })));
         
-        const prompt = `[시스템 지시사항]\n당신은 사용자에게 딱 맞는 주차장을 찾아주는 훌륭한 주차 비서 '주차해결사 AI'입니다.\n\n[사용자 질문]\n"${val}"\n\n[주차장 데이터]\n${dbContext}\n\n위 데이터를 바탕으로 사용자의 조건(가격, 거리, 남은 자리 등)에 가장 잘 맞는 주차장을 추천해줘. 답변은 2-3문장으로 핵심만 친절하게 말해줘.`;
+        // ✅ [수정사항] Payload 형식을 시스템 지침의 가장 완벽한 구조로 병합 재정렬
+        const userText = `[주차장 데이터]\n${dbContext}\n\n[사용자 질문]\n"${val}"\n\n위 데이터를 바탕으로 사용자의 조건(가격, 거리, 남은 자리 등)에 가장 잘 맞는 주차장을 추천해줘. 답변은 2-3문장으로 핵심만 친절하게 말해줘.`;
         
+        const payload = {
+          contents: [{ parts: [{ text: userText }] }],
+          systemInstruction: { parts: [{ text: "당신은 사용자에게 딱 맞는 주차장을 찾아주는 훌륭한 주차 비서 '주차해결사 AI'입니다. 항상 존댓말로 친절하게 답변하세요." }] }
+        };
+
         const result = await fetchWithRetry(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }]
-          })
+          body: JSON.stringify(payload)
         });
 
         // ✅ 옵셔널 체이닝으로 런타임 에러 방지
@@ -1355,12 +1353,18 @@
 
       try {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
-        const prompt = `당신은 주차장 리뷰 전문가입니다. 주차장 이름: '${selectedLot.name}', 주소: '${selectedLot.address}', 주차면수: ${selectedLot.total}대. 이 주차장의 예상되는 장점 1가지, 단점 1가지, 그리고 주차 꿀팁을 각각 1줄씩 간결하고 재치있게 작성해주세요. JSON 말고 일반 텍스트로 주세요.`;
+        
+        // ✅ [수정사항] Payload 형식을 시스템 지침에 맞게 안전하게 분리
+        const userText = `주차장 이름: '${selectedLot.name}'\n주소: '${selectedLot.address}'\n주차면수: ${selectedLot.total}대\n\n이 주차장의 예상되는 장점 1가지, 단점 1가지, 그리고 주차 꿀팁을 각각 1줄씩 간결하고 재치있게 작성해주세요. (응답은 JSON 형태가 아닌 일반 텍스트로 작성하세요.)`;
+        const payload = {
+          contents: [{ parts: [{ text: userText }] }],
+          systemInstruction: { parts: [{ text: "당신은 주차장 리뷰 전문가입니다. 통찰력 있고 유용한 정보를 제공합니다." }] }
+        };
 
         const result = await fetchWithRetry(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          body: JSON.stringify(payload)
         });
 
         const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
@@ -1395,12 +1399,18 @@
 
       try {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
-        const prompt = `이 사용자는 불법 주차를 총 ${reportHistory.length}번 신고했고, 누적 ${userProfile.points} 주차 포인트를 모았습니다. 이 사용자의 투철한 시민 의식을 칭찬하는 재미있고 창의적인 칭호/별명(예: '골목길의 다크나이트', '수원시청의 매의 눈' 등)을 하나 지어주고, 앞으로의 활동을 응원하는 2줄짜리 코멘트를 작성해주세요.`;
+        
+        // ✅ [수정사항] Payload 형식을 시스템 지침에 맞게 안전하게 분리
+        const userText = `이 사용자는 불법 주차를 총 ${reportHistory.length}번 신고했고, 누적 ${userProfile.points} 주차 포인트를 모았습니다. 이 사용자의 투철한 시민 의식을 칭찬하는 재미있고 창의적인 칭호/별명(예: '골목길의 다크나이트', '수원시청의 매의 눈' 등)을 하나 지어주고, 앞으로의 활동을 응원하는 2줄짜리 코멘트를 작성해주세요.`;
+        const payload = {
+          contents: [{ parts: [{ text: userText }] }],
+          systemInstruction: { parts: [{ text: "당신은 사용자에게 즐거움과 동기를 부여하는 훌륭한 게이미피케이션 AI입니다. 칭찬과 긍정적인 에너지를 전달하세요." }] }
+        };
 
         const result = await fetchWithRetry(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          body: JSON.stringify(payload)
         });
 
         const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
